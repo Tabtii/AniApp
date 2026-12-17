@@ -178,6 +178,62 @@ void main() {
     await backend.dispose();
   });
 
+  test('episode pages are combined with english and japanese titles', () async {
+    final pages = <String>[];
+    final catalog = Catalog(
+      client: MockClient((request) async {
+        final page = request.url.queryParameters['page'] ?? '';
+        pages.add(page);
+        return http.Response(
+          page == '1'
+              ? '{"pagination":{"has_next_page":true},"data":['
+                    '{"mal_id":1,"title":"Asteroid Blues",'
+                    '"title_japanese":"アステロイド・ブルース"},'
+                    '{"mal_id":2,"title":"Stray Dog Strut","title_japanese":""}]}'
+              : '{"pagination":{"has_next_page":false},"data":['
+                    '{"mal_id":3,"title":"Honky Tonk Women",'
+                    '"title_japanese":"ホンキィ・トンク・ウィメン"}]}',
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
+    );
+    final episodes = await catalog.episodes(1);
+    expect(pages, ['1', '2']);
+    expect(episodes.map((e) => e.number), [1, 2, 3]);
+    expect(episodes.first.title, 'Asteroid Blues');
+    expect(episodes.first.titleJapanese, 'アステロイド・ブルース');
+    expect(episodes[1].titleJapanese, isNull);
+    catalog.dispose();
+  });
+
+  test('the episode feed bypasses the catalog gateway', () async {
+    var gatewayCalls = 0;
+    final backend = SupabaseClient(
+      'https://example.supabase.co',
+      'test-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient((_) async {
+        gatewayCalls++;
+        return http.Response('{}', 200);
+      }),
+    );
+    final catalog = Catalog(
+      backend: backend,
+      client: MockClient(
+        (_) async => http.Response(
+          '{"pagination":{"has_next_page":false},"data":[{"mal_id":1,"title":"Pilot"}]}',
+          200,
+        ),
+      ),
+    );
+    final episodes = await catalog.episodes(5);
+    expect(gatewayCalls, 0);
+    expect(episodes.single.title, 'Pilot');
+    catalog.dispose();
+    await backend.dispose();
+  });
+
   test(
     'a catalog source switched off on the server is not fetched directly',
     () async {

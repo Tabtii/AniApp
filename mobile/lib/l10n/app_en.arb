@@ -195,6 +195,7 @@
   "dubLoadError": "Dub announcements could not be loaded.",
   "releaseError": "Release dates are currently unavailable.",
   "episodeTicks": "Tick episodes",
+  "noEpisodes": "No episode list available.",
   "episodeCount": "{count} episodes",
   "@episodeCount": {
     "placeholders": {

@@ -1268,6 +1268,12 @@ abstract class AppLocalizations {
   /// **'Tick episodes'**
   String get episodeTicks;
 
+  /// No description provided for @noEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'No episode list available.'**
+  String get noEpisodes;
+
   /// No description provided for @episodeCount.
   ///
   /// In en, this message translates to:

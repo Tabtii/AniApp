@@ -195,6 +195,7 @@
   "dubLoadError": "Dub-Ankündigungen konnten nicht geladen werden.",
   "releaseError": "Release-Termine sind gerade nicht erreichbar.",
   "episodeTicks": "Folgen abhaken",
+  "noEpisodes": "Keine Folgenliste verfügbar.",
   "episodeCount": "{count} Folgen",
   "@episodeCount": {
     "placeholders": {

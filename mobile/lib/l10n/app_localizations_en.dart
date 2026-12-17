@@ -625,6 +625,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get episodeTicks => 'Tick episodes';
 
   @override
+  String get noEpisodes => 'No episode list available.';
+
+  @override
   String episodeCount(String count) {
     return '$count episodes';
   }

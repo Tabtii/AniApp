@@ -91,15 +91,14 @@ class WatchProgress extends StatelessWidget {
                   : () => incrementWithUndo(context, store, entry),
               icon: const Icon(Icons.add_rounded),
             ),
-            if (total != null && total > 0)
-              IconButton(
-                tooltip: context.l10n.episodeTicks,
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => _EpisodeDialog(store: store, entry: entry),
-                ),
-                icon: const Icon(Icons.checklist_rounded),
+            IconButton(
+              tooltip: context.l10n.episodeTicks,
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => _EpisodeDialog(store: store, entry: entry),
               ),
+              icon: const Icon(Icons.checklist_rounded),
+            ),
             PopupMenuButton<String>(
               tooltip: context.l10n.watchActions,
               onSelected: (value) async {
@@ -231,52 +230,106 @@ class _ProgressDialogState extends State<_ProgressDialog> {
   );
 }
 
-// One chip per episode; the row stays open while ticks are saved and synced.
-class _EpisodeDialog extends StatelessWidget {
+// One row per episode with its English and Japanese title; numbers only while
+// the feed loads or when it cannot be read.
+class _EpisodeDialog extends StatefulWidget {
   const _EpisodeDialog({required this.store, required this.entry});
   final AppStore store;
   final WatchEntry entry;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: store,
-    builder: (context, _) {
-      final latest =
-          store.entries
-              .where((e) => e.anime.id == entry.anime.id)
-              .firstOrNull ??
-          entry;
-      final total = latest.anime.episodes ?? 0;
-      final done = latest.done.toSet();
-      return AlertDialog(
-        title: Text(latest.anime.title),
-        content: SizedBox(
-          width: double.maxFinite,
-          height: 280,
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (var episode = 1; episode <= total; episode++)
-                  FilterChip(
-                    label: Text('$episode'),
-                    selected: done.contains(episode),
-                    onSelected: (_) => perform(
-                      context,
-                      () => store.toggleEpisode(latest.anime.id, episode),
+  State<_EpisodeDialog> createState() => _EpisodeDialogState();
+}
+
+class _EpisodeDialogState extends State<_EpisodeDialog> {
+  late final Future<List<Episode>> _episodes = widget.store.catalog
+      .episodes(widget.entry.anime.id)
+      .catchError((Object _) => const <Episode>[]);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Episode>>(
+    future: _episodes,
+    builder: (context, snapshot) {
+      final episodes = snapshot.data ?? const <Episode>[];
+      return ListenableBuilder(
+        listenable: widget.store,
+        builder: (context, _) {
+          final latest =
+              widget.store.entries
+                  .where((e) => e.anime.id == widget.entry.anime.id)
+                  .firstOrNull ??
+              widget.entry;
+          final total = latest.anime.episodes ?? 0;
+          final done = latest.done.toSet();
+          final Widget body;
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            body = const Center(child: CircularProgressIndicator());
+          } else if (episodes.isNotEmpty) {
+            body = ListView.builder(
+              itemCount: episodes.length,
+              itemBuilder: (context, index) {
+                final episode = episodes[index];
+                return CheckboxListTile(
+                  value: done.contains(episode.number),
+                  onChanged: (_) => perform(
+                    context,
+                    () => widget.store.toggleEpisode(
+                      latest.anime.id,
+                      episode.number,
                     ),
                   ),
-              ],
+                  controlAffinity: ListTileControlAffinity.leading,
+                  dense: true,
+                  title: Text(
+                    episode.title.isEmpty
+                        ? '${episode.number}'
+                        : '${episode.number}. ${episode.title}',
+                  ),
+                  subtitle: episode.titleJapanese == null
+                      ? null
+                      : Text(episode.titleJapanese!),
+                );
+              },
+            );
+          } else if (total > 0) {
+            body = SingleChildScrollView(
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (var episode = 1; episode <= total; episode++)
+                    FilterChip(
+                      label: Text('$episode'),
+                      selected: done.contains(episode),
+                      onSelected: (_) => perform(
+                        context,
+                        () => widget.store.toggleEpisode(
+                          latest.anime.id,
+                          episode,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          } else {
+            body = Text(context.l10n.noEpisodes);
+          }
+          return AlertDialog(
+            title: Text(latest.anime.title),
+            content: SizedBox(
+              width: double.maxFinite,
+              height: 320,
+              child: body,
             ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.close),
-          ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(context.l10n.close),
+              ),
+            ],
+          );
+        },
       );
     },
   );
