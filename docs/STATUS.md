@@ -11,10 +11,10 @@ AniApp is run as a non-commercial passion project without planned revenue (see
 
 | Item | State |
 | --- | --- |
-| App version | `0.5.2+17` in the repository (Flutter, Android + iOS, DE/EN) and live for closed testers since 17 Dec 2026 |
+| App version | `0.5.3+18` in the repository (Flutter, Android + iOS, DE/EN); submitted to the Play closed test on 17 Dec 2026 |
 | Development branch | `master`. `feature/anime-companion` is kept only because app builds up to 0.5.1 link the privacy notice there |
 | Merged since 0.5 | Anime2You permission and retention (#3), source kill switch, AniNews off and migration history alignment (#4), privacy policy and support links (#5), watchlist pagination (#6), source monitoring (#7), status docs (#8), advisor migration (#9), AppStore split (#10), offline news/calendar cache (#11), inbox count/paging (#12), dub retry timing (#21), Android upload-key signing and release workflow (#22), privacy notice with controller, DPA and STRATO details (#23–#25, #28, #29), auth email templates DE/EN (#26, #27), ADN permission (#31), cover disk cache (#42), episode ticks and catalog offline cache (#44), episode titles (#45) |
-| Google Play | Closed test track "Alpha": `0.5.2+17` is live for selected testers since 17 Dec 2026 (published 09:52, release notes DE/EN, full roll-out). The same submission carried the 178 countries/regions and the Google Groups testers (apphive-testers@, foodstockmanager@); both had been saved on 16 Dec but were only submitted on 17 Dec. No production release, 1 tester registered |
+| Google Play | Closed test track "Alpha": `0.5.2+17` is live for selected testers since 17 Dec 2026 (published 09:52, release notes DE/EN, full roll-out). The same submission carried the 178 countries/regions and the Google Groups testers (apphive-testers@, foodstockmanager@); both had been saved on 16 Dec but were only submitted on 17 Dec. `0.5.3+18` (episode ticks with titles, catalog offline, cover disk cache) was submitted on 17 Dec and is in review. No production release, 1 tester registered |
 
 ## Live backend (Supabase, Frankfurt)
 
@@ -62,7 +62,7 @@ AniApp is run as a non-commercial passion project without planned revenue (see
 
 | Priority | Item |
 | --- | --- |
-| P0 | Invite testers and collect feedback on `0.5.2+17` (live since 17 Dec, with 178 countries and the Google Groups testers) |
+| P0 | Wait for the 17 Dec review of `0.5.3+18`, then invite testers and collect feedback |
 | P0 | Paste the remaining email templates into Supabase and test registration end to end |
 | P1 | Physical Android/iPhone acceptance; TestFlight |
 | P1 | Decide on leaked-password protection (only remaining security advisor finding) |
