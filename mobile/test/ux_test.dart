@@ -32,6 +32,15 @@ const demo = Anime(
   synopsis:
       'Eine Reise über Freundschaft, Erinnerungen und die Zeit, die wir miteinander verbringen.',
   genres: ['Adventure', 'Fantasy'],
+  type: 'TV',
+  source: 'Manga',
+  rating: 'PG-13 - Teens 13 or older',
+  studios: ['Madhouse'],
+  originalTitle: 'Sousou no Frieren',
+  titleJapanese: '葬送のフリーレン',
+  members: 1234567,
+  favorites: 98765,
+  rank: 1,
 );
 
 class UxStore extends AppStore {
@@ -214,4 +223,33 @@ void main() {
       store.dispose();
     },
   );
+
+  testWidgets('detail overview lists the catalog facts', (tester) async {
+    SharedPreferences.setMockInitialValues({'app_language': 'de'});
+    final store = UxStore(await SharedPreferences.getInstance());
+    await store.initialize();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        theme: aniAppTheme(Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DetailScreen(anime: demo, store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sousou no Frieren · 葬送のフリーレン'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Steckbrief'), 200);
+    expect(find.text('TV'), findsOneWidget);
+    expect(find.text('Manga'), findsOneWidget);
+    expect(find.text('Madhouse'), findsOneWidget);
+    expect(find.text('PG-13'), findsOneWidget);
+    expect(
+      find.text('1.234.567 Mitglieder · 98.765 Favoriten · Rang #1'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
 }

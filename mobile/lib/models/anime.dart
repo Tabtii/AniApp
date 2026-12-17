@@ -23,6 +23,15 @@ class Anime {
     this.synopsis,
     this.genres = const [],
     this.broadcast,
+    this.type,
+    this.source,
+    this.rating,
+    this.studios = const [],
+    this.originalTitle,
+    this.titleJapanese,
+    this.members,
+    this.favorites,
+    this.rank,
   });
   final int id;
   final String title;
@@ -30,6 +39,12 @@ class Anime {
   final double? score;
   final int? episodes;
   final List<String> genres;
+
+  /// Catalog facts, only present on the full detail record (/anime/{id}/full).
+  final String? type, source, rating;
+  final List<String> studios;
+  final String? originalTitle, titleJapanese;
+  final int? members, favorites, rank;
 
   factory Anime.fromJikan(Map<String, dynamic> json) {
     final images = json['images'] as Map<String, dynamic>?;
@@ -49,8 +64,27 @@ class Anime {
           .map((g) => (g as Map)['name'] as String)
           .toList(),
       broadcast: broadcast?['string'] as String?,
+      type: json['type'] as String?,
+      source: json['source'] as String?,
+      rating: json['rating'] as String?,
+      studios: _names(json['studios']),
+      originalTitle: _optionalTitle(json['title'], json['title_english']),
+      titleJapanese: json['title_japanese'] as String?,
+      members: (json['members'] as num?)?.toInt(),
+      favorites: (json['favorites'] as num?)?.toInt(),
+      rank: (json['rank'] as num?)?.toInt(),
     );
   }
+  static List<String> _names(Object? value) => (value as List? ?? [])
+      .map((s) => (s as Map)['name'])
+      .whereType<String>()
+      .toList();
+  static String? _optionalTitle(Object? native, Object? english) {
+    final title = native as String?;
+    if (title == null || title.trim().isEmpty || english == null) return null;
+    return title == english ? null : title;
+  }
+
   factory Anime.fromJson(Map<String, dynamic> json) => Anime(
     id: (json['id'] as num).toInt(),
     title: json['title'] as String,
@@ -60,6 +94,15 @@ class Anime {
     synopsis: json['synopsis'] as String?,
     broadcast: json['broadcast'] as String?,
     genres: List<String>.from(json['genres'] as List? ?? []),
+    type: json['type'] as String?,
+    source: json['source'] as String?,
+    rating: json['rating'] as String?,
+    studios: List<String>.from(json['studios'] as List? ?? []),
+    originalTitle: json['original_title'] as String?,
+    titleJapanese: json['title_japanese'] as String?,
+    members: (json['members'] as num?)?.toInt(),
+    favorites: (json['favorites'] as num?)?.toInt(),
+    rank: (json['rank'] as num?)?.toInt(),
   );
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -70,6 +113,15 @@ class Anime {
     'synopsis': synopsis,
     'genres': genres,
     'broadcast': broadcast,
+    if (type != null) 'type': type,
+    if (source != null) 'source': source,
+    if (rating != null) 'rating': rating,
+    if (studios.isNotEmpty) 'studios': studios,
+    if (originalTitle != null) 'original_title': originalTitle,
+    if (titleJapanese != null) 'title_japanese': titleJapanese,
+    if (members != null) 'members': members,
+    if (favorites != null) 'favorites': favorites,
+    if (rank != null) 'rank': rank,
   };
 }
 

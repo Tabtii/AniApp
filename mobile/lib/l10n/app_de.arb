@@ -196,6 +196,36 @@
   "releaseError": "Release-Termine sind gerade nicht erreichbar.",
   "episodeTicks": "Folgen abhaken",
   "noEpisodes": "Keine Folgenliste verfügbar.",
+  "factsTitle": "Steckbrief",
+  "formatLabel": "Format",
+  "sourceLabel": "Vorlage",
+  "studioLabel": "Studio",
+  "ratingLabel": "Freigabe",
+  "communityLabel": "Community",
+  "membersCount": "{count} Mitglieder",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritesCount": "{count} Favoriten",
+  "@favoritesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rankValue": "Rang {rank}",
+  "@rankValue": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
   "episodeCount": "{count} Folgen",
   "@episodeCount": {
     "placeholders": {

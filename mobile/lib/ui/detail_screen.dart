@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../l10n/strings.dart';
 
 import '../data/app_store.dart';
@@ -11,6 +12,64 @@ import 'dub_panel.dart';
 import 'kitsu_panel.dart';
 import 'companion_screens.dart';
 import 'watch_actions.dart';
+
+/// Catalog facts from the full detail record; empty until that record loads.
+class SeriesFacts extends StatelessWidget {
+  const SeriesFacts({super.key, required this.anime});
+  final Anime anime;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final numbers = NumberFormat.decimalPattern(l10n.localeName);
+    final rating = anime.rating?.split(' - ').first.trim();
+    final community = [
+      if (anime.members != null)
+        l10n.membersCount(numbers.format(anime.members)),
+      if (anime.favorites != null)
+        l10n.favoritesCount(numbers.format(anime.favorites)),
+      if (anime.rank != null) l10n.rankValue('#${numbers.format(anime.rank)}'),
+    ].join(' · ');
+    final rows = <(String, String)>[
+      if (anime.type != null) (l10n.formatLabel, anime.type!),
+      if (anime.source != null) (l10n.sourceLabel, anime.source!),
+      if (anime.studios.isNotEmpty)
+        (l10n.studioLabel, anime.studios.join(', ')),
+      if (rating != null && rating.isNotEmpty) (l10n.ratingLabel, rating),
+      if (community.isNotEmpty) (l10n.communityLabel, community),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.factsTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            for (final row in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 100, child: Text(row.$1, style: muted)),
+                    Expanded(child: Text(row.$2)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key, required this.anime, required this.store});
@@ -179,6 +238,18 @@ class _DetailScreenState extends State<DetailScreen> {
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
+          if (anime.originalTitle != null || anime.titleJapanese != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              [
+                if (anime.originalTitle != null) anime.originalTitle!,
+                if (anime.titleJapanese != null) anime.titleJapanese!,
+              ].join(' · '),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -253,6 +324,7 @@ class _DetailScreenState extends State<DetailScreen> {
           ],
           if (section == 0) ...[
             KitsuPanel(data: enrichment.kitsu),
+            SeriesFacts(anime: anime),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,

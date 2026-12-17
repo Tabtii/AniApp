@@ -630,6 +630,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noEpisodes => 'Keine Folgenliste verfügbar.';
 
   @override
+  String get factsTitle => 'Steckbrief';
+
+  @override
+  String get formatLabel => 'Format';
+
+  @override
+  String get sourceLabel => 'Vorlage';
+
+  @override
+  String get studioLabel => 'Studio';
+
+  @override
+  String get ratingLabel => 'Freigabe';
+
+  @override
+  String get communityLabel => 'Community';
+
+  @override
+  String membersCount(String count) {
+    return '$count Mitglieder';
+  }
+
+  @override
+  String favoritesCount(String count) {
+    return '$count Favoriten';
+  }
+
+  @override
+  String rankValue(String rank) {
+    return 'Rang $rank';
+  }
+
+  @override
   String episodeCount(String count) {
     return '$count Folgen';
   }
