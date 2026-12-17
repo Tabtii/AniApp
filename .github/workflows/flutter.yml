@@ -1,9 +1,16 @@
 name: Flutter Android and iOS
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   push:
     # Feature branches are checked by pull_request; don't run every job twice.
     branches: [master]
+    # Docs-only commits need no Android build or scarce macOS runner.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
 env:
   FLUTTER_SUPPRESS_ANALYTICS: true
 permissions:
