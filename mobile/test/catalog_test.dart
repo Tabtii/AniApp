@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aniapp/data/catalog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -112,6 +113,69 @@ void main() {
       throwsA(isA<CatalogException>()),
     );
     catalog.dispose();
+  });
+
+  test('the last successful catalog page survives an offline start', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final first = Catalog(
+      preferences: preferences,
+      client: MockClient(
+        (_) async =>
+            http.Response('{"data":[{"mal_id":5,"title":"Stored"}]}', 200),
+      ),
+    );
+    expect((await first.search('stored', 1)).items.single.title, 'Stored');
+    first.dispose();
+
+    final offline = Catalog(
+      preferences: preferences,
+      client: MockClient((_) async => throw http.ClientException('offline')),
+    );
+    final page = await offline.search('stored', 1);
+    expect(page.items.single.title, 'Stored');
+    expect(offline.cachedAt, isNotNull);
+    offline.dispose();
+  });
+
+  test('a switched-off catalog source ignores the stored page', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final first = Catalog(
+      preferences: preferences,
+      client: MockClient(
+        (_) async =>
+            http.Response('{"data":[{"mal_id":5,"title":"Stored"}]}', 200),
+      ),
+    );
+    await first.search('stored', 1);
+    first.dispose();
+
+    final backend = SupabaseClient(
+      'https://example.supabase.co',
+      'test-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient(
+        (_) async => http.Response(
+          '{"error":"Catalog source is switched off","blocked":true}',
+          403,
+          headers: {'content-type': 'application/json'},
+        ),
+      ),
+    );
+    final blocked = Catalog(
+      backend: backend,
+      preferences: preferences,
+      client: MockClient((_) async => throw http.ClientException('offline')),
+    );
+    await expectLater(
+      blocked.search('stored', 1),
+      throwsA(isA<CatalogException>()),
+    );
+    blocked.dispose();
+    await backend.dispose();
   });
 
   test(

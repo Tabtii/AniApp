@@ -624,6 +624,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get releaseError => 'Release-Termine sind gerade nicht erreichbar.';
 
   @override
+  String get episodeTicks => 'Folgen abhaken';
+
+  @override
   String episodeCount(String count) {
     return '$count Folgen';
   }

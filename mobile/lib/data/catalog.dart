@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/anime.dart';
@@ -17,17 +18,25 @@ class Catalog {
   Catalog({
     http.Client? client,
     this.backend,
+    this.preferences,
     this.requestTimeout = const Duration(seconds: 12),
     this.backendTimeout = const Duration(seconds: 4),
   }) : _client = client ?? http.Client();
   final http.Client _client;
   final SupabaseClient? backend;
+  final SharedPreferences? preferences;
   final Duration requestTimeout, backendTimeout;
   final Map<String, (DateTime, Map<String, dynamic>)> _cache = {};
   final Map<String, Future<Map<String, dynamic>>> _inFlight = {};
   DateTime _backendRetryAfter = DateTime.fromMillisecondsSinceEpoch(0);
   Future<void> _queue = Future.value();
   DateTime _lastRequest = DateTime.fromMillisecondsSinceEpoch(0);
+
+  // The last successful answer per request key survives restarts and is used
+  // when the network fails. Null means the data on screen is fresh.
+  DateTime? cachedAt;
+  static const _diskKey = 'catalog_cache';
+  static const _diskLimit = 8;
 
   // Serialise public catalog requests: at most one request per second per client.
   Future<Map<String, dynamic>> _get(
@@ -106,13 +115,69 @@ class Catalog {
             );
           }
           _cache[key] = (DateTime.now(), value);
+          cachedAt = null;
+          _saveDisk(key, value);
           return value;
+        })
+        .catchError((Object error) {
+          // A switched-off source stays switched off; everything else may use
+          // the last stored answer instead of showing an error.
+          if (error is CatalogException &&
+              error.message ==
+                  'Der Anime-Katalog ist vorübergehend abgeschaltet.') {
+            throw error;
+          }
+          final disk = _readDisk(key);
+          if (disk == null) throw error;
+          _cache[key] = (DateTime.now(), disk.$2);
+          cachedAt = disk.$1;
+          return disk.$2;
         })
         .whenComplete(() {
           _inFlight.remove(key);
         });
     _inFlight[key] = operation;
     return operation;
+  }
+
+  void _saveDisk(String key, Map<String, dynamic> value) {
+    final store = preferences;
+    if (store == null) return;
+    try {
+      final raw = store.getString(_diskKey);
+      final entries = raw == null
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      entries.remove(key);
+      entries[key] = {
+        'saved_at': DateTime.now().toUtc().toIso8601String(),
+        'data': value,
+      };
+      while (entries.length > _diskLimit) {
+        entries.remove(entries.keys.first);
+      }
+      unawaited(store.setString(_diskKey, jsonEncode(entries)));
+    } catch (_) {
+      // A broken or full cache must not break a successful request.
+    }
+  }
+
+  (DateTime, Map<String, dynamic>)? _readDisk(String key) {
+    final store = preferences;
+    if (store == null) return null;
+    try {
+      final raw = store.getString(_diskKey);
+      if (raw == null) return null;
+      final entries = jsonDecode(raw) as Map;
+      final entry = entries[key] as Map?;
+      if (entry == null) return null;
+      return (
+        DateTime.parse(entry['saved_at'] as String).toLocal(),
+        Map<String, dynamic>.from(entry['data'] as Map),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<Map<String, dynamic>> _fetch(

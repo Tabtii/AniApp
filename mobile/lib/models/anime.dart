@@ -78,26 +78,74 @@ class WatchEntry {
     required this.anime,
     this.status = WatchStatus.planned,
     this.watched = 0,
+    this.ticks = const [],
   });
   final Anime anime;
   final WatchStatus status;
   final int watched;
-  WatchEntry progress(int delta) {
+
+  /// Individually ticked episode numbers, ascending. Empty means the plain
+  /// counter applies, so older entries and the +- buttons keep working.
+  final List<int> ticks;
+
+  /// Episode numbers that count as watched, ascending.
+  List<int> get done {
+    if (ticks.isNotEmpty) return ticks;
+    return [for (var i = 1; i <= watched; i++) i];
+  }
+
+  WatchEntry _withDone(List<int> next) {
+    final sorted = [...next]..sort();
     final total = anime.episodes;
-    final next = (watched + delta).clamp(
-      0,
-      total != null && total > 0 ? total : 1000000,
-    );
+    final count = sorted.length;
     var nextStatus = status;
-    if (total != null && total > 0 && next == total) {
+    if (total != null && total > 0 && count == total) {
       nextStatus = WatchStatus.completed;
-    } else if (next > 0 &&
+    } else if (count > 0 &&
         (status == WatchStatus.planned || status == WatchStatus.completed)) {
       nextStatus = WatchStatus.watching;
-    } else if (next == 0 && status == WatchStatus.completed) {
+    } else if (count == 0 && status == WatchStatus.completed) {
       nextStatus = WatchStatus.planned;
     }
-    return WatchEntry(anime: anime, status: nextStatus, watched: next);
+    return WatchEntry(
+      anime: anime,
+      status: nextStatus,
+      watched: count,
+      ticks: sorted,
+    );
+  }
+
+  WatchEntry progress(int delta) {
+    final total = anime.episodes;
+    final limit = total != null && total > 0 ? total : 1000000;
+    final next = [...done];
+    final seen = next.toSet();
+    var scan = 1;
+    for (var i = 0; i < delta.abs(); i++) {
+      if (delta > 0) {
+        // The next unwatched episode: fills gaps left by single ticks too.
+        while (scan <= limit && seen.contains(scan)) {
+          scan++;
+        }
+        if (scan > limit) break;
+        seen.add(scan);
+        next.add(scan);
+      } else {
+        if (next.isEmpty) break;
+        seen.remove(next.removeLast());
+      }
+    }
+    return _withDone(next);
+  }
+
+  WatchEntry toggleEpisode(int episode) {
+    final total = anime.episodes;
+    if (total == null || total <= 0 || episode < 1 || episode > total) {
+      return this;
+    }
+    final next = [...done];
+    if (!next.remove(episode)) next.add(episode);
+    return _withDone(next);
   }
 
   WatchEntry withStatus(WatchStatus value) => WatchEntry(
@@ -106,17 +154,35 @@ class WatchEntry {
     watched: value == WatchStatus.completed && (anime.episodes ?? 0) > 0
         ? anime.episodes!
         : watched,
+    ticks: value == WatchStatus.completed && (anime.episodes ?? 0) > 0
+        ? [for (var i = 1; i <= anime.episodes!; i++) i]
+        : ticks,
   );
   Map<String, dynamic> toJson() => {
-    'anime': anime.toJson(),
+    // The ticked episodes ride inside the anime snapshot because the existing
+    // sync_watchlist RPC only stores anime/status/watched; no migration needed.
+    'anime': {...anime.toJson(), if (ticks.isNotEmpty) '_episodes': ticks},
     'status': status.name,
     'watched': watched,
   };
-  factory WatchEntry.fromJson(Map<String, dynamic> json) => WatchEntry(
-    anime: Anime.fromJson(Map<String, dynamic>.from(json['anime'] as Map)),
-    status: WatchStatus.parse(json['status'] as String?),
-    watched: (json['watched'] as num?)?.toInt() ?? 0,
-  );
+  factory WatchEntry.fromJson(Map<String, dynamic> json) {
+    final animeJson = Map<String, dynamic>.from(json['anime'] as Map);
+    final raw = animeJson.remove('_episodes');
+    final ticks = raw is List
+        ? [
+            for (final value in raw)
+              if (value is num) value.toInt(),
+          ]
+        : const <int>[];
+    return WatchEntry(
+      anime: Anime.fromJson(animeJson),
+      status: WatchStatus.parse(json['status'] as String?),
+      watched: ticks.isNotEmpty
+          ? ticks.length
+          : (json['watched'] as num?)?.toInt() ?? 0,
+      ticks: ticks,
+    );
+  }
 }
 
 class AnimePage {

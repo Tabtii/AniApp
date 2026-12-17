@@ -1262,6 +1262,12 @@ abstract class AppLocalizations {
   /// **'Release dates are currently unavailable.'**
   String get releaseError;
 
+  /// No description provided for @episodeTicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick episodes'**
+  String get episodeTicks;
+
   /// No description provided for @episodeCount.
   ///
   /// In en, this message translates to:
