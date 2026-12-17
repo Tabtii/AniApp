@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../l10n/strings.dart';
@@ -35,17 +36,16 @@ class Artwork extends StatelessWidget {
       ),
     );
     if (url == null || url!.isEmpty) return fallback;
-    return Image.network(
-      url!,
+    // Disk cache: covers survive a cold start instead of being fetched again.
+    return CachedNetworkImage(
+      imageUrl: url!,
       fit: fit,
       alignment: alignment,
       filterQuality: FilterQuality.medium,
-      errorBuilder: (_, error, stack) =>
-          fallbackUrl != null && fallbackUrl != url
+      placeholder: (_, _) => fallback,
+      errorWidget: (_, _, _) => fallbackUrl != null && fallbackUrl != url
           ? Artwork(fallbackUrl, fit: fit, alignment: alignment, icon: icon)
           : fallback,
-      frameBuilder: (context, child, frame, sync) =>
-          frame == null ? fallback : child,
     );
   }
 }
