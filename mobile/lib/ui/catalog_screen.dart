@@ -235,6 +235,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
             SliverToBoxAdapter(child: controls()),
+            if (widget.store.catalog.cachedAt != null)
+              SliverToBoxAdapter(
+                child: OfflineNotice(widget.store.catalog.cachedAt!),
+              ),
             if (loading)
               const SliverToBoxAdapter(
                 child: Padding(

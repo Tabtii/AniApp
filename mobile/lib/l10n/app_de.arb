@@ -194,6 +194,7 @@
   "streamingError": "Streaming-Daten sind gerade nicht erreichbar.",
   "dubLoadError": "Dub-Ankündigungen konnten nicht geladen werden.",
   "releaseError": "Release-Termine sind gerade nicht erreichbar.",
+  "episodeTicks": "Folgen abhaken",
   "episodeCount": "{count} Folgen",
   "@episodeCount": {
     "placeholders": {

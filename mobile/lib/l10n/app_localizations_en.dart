@@ -622,6 +622,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get releaseError => 'Release dates are currently unavailable.';
 
   @override
+  String get episodeTicks => 'Tick episodes';
+
+  @override
   String episodeCount(String count) {
     return '$count episodes';
   }

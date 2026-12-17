@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aniapp/models/anime.dart';
 import 'package:aniapp/models/content.dart';
@@ -25,6 +27,37 @@ void main() {
     });
     expect(entry.watched, 0);
     expect(entry.status, WatchStatus.planned);
+  });
+  test('ticked episodes count, complete and un-complete the series', () {
+    const anime = Anime(id: 1, title: 'Test', episodes: 3);
+    var entry = const WatchEntry(anime: anime).toggleEpisode(2);
+    expect(entry.done, [2]);
+    expect(entry.watched, 1);
+    expect(entry.status, WatchStatus.watching);
+    entry = entry.toggleEpisode(1).toggleEpisode(3);
+    expect(entry.status, WatchStatus.completed);
+    expect(entry.watched, 3);
+    entry = entry.toggleEpisode(2);
+    expect(entry.status, WatchStatus.watching);
+    expect(entry.done, [1, 3]);
+    expect(entry.progress(1).status, WatchStatus.completed);
+  });
+  test('ticks survive the stored json and older entries stay counters', () {
+    const anime = Anime(id: 7, title: 'Test', episodes: 5);
+    final entry = const WatchEntry(anime: anime).toggleEpisode(4);
+    final stored =
+        jsonDecode(jsonEncode(entry.toJson())) as Map<String, dynamic>;
+    final restored = WatchEntry.fromJson(stored);
+    expect(restored.ticks, [4]);
+    expect(restored.watched, 1);
+    expect(restored.anime.title, 'Test');
+    final old = WatchEntry.fromJson({
+      'anime': {'id': 7, 'title': 'Test', 'episodes': 5},
+      'status': 'watching',
+      'watched': 3,
+    });
+    expect(old.done, [1, 2, 3]);
+    expect(old.watched, 3);
   });
   test('unknown language data is not marked unavailable', () {
     final a = Availability({

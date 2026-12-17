@@ -91,6 +91,15 @@ class WatchProgress extends StatelessWidget {
                   : () => incrementWithUndo(context, store, entry),
               icon: const Icon(Icons.add_rounded),
             ),
+            if (total != null && total > 0)
+              IconButton(
+                tooltip: context.l10n.episodeTicks,
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => _EpisodeDialog(store: store, entry: entry),
+                ),
+                icon: const Icon(Icons.checklist_rounded),
+              ),
             PopupMenuButton<String>(
               tooltip: context.l10n.watchActions,
               onSelected: (value) async {
@@ -219,6 +228,57 @@ class _ProgressDialogState extends State<_ProgressDialog> {
         child: Text(context.l10n.saveChanges),
       ),
     ],
+  );
+}
+
+// One chip per episode; the row stays open while ticks are saved and synced.
+class _EpisodeDialog extends StatelessWidget {
+  const _EpisodeDialog({required this.store, required this.entry});
+  final AppStore store;
+  final WatchEntry entry;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: store,
+    builder: (context, _) {
+      final latest =
+          store.entries
+              .where((e) => e.anime.id == entry.anime.id)
+              .firstOrNull ??
+          entry;
+      final total = latest.anime.episodes ?? 0;
+      final done = latest.done.toSet();
+      return AlertDialog(
+        title: Text(latest.anime.title),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 280,
+          child: SingleChildScrollView(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (var episode = 1; episode <= total; episode++)
+                  FilterChip(
+                    label: Text('$episode'),
+                    selected: done.contains(episode),
+                    onSelected: (_) => perform(
+                      context,
+                      () => store.toggleEpisode(latest.anime.id, episode),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l10n.close),
+          ),
+        ],
+      );
+    },
   );
 }
 

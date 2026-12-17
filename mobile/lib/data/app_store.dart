@@ -23,7 +23,7 @@ class AppStore extends ChangeNotifier with _Settings, _Companion, _Content {
     this.backend,
     Catalog? catalog,
     String Function()? deviceLanguage,
-  }) : catalog = catalog ?? Catalog(backend: backend),
+  }) : catalog = catalog ?? Catalog(backend: backend, preferences: preferences),
        _deviceLanguage =
            deviceLanguage ??
            (() => PlatformDispatcher.instance.locale.languageCode);
@@ -336,6 +336,7 @@ class AppStore extends ChangeNotifier with _Settings, _Companion, _Content {
     int? delta,
     WatchStatus? status,
     int? watched,
+    int? toggle,
     ProgressUndo? undo,
     void Function(ProgressUndo)? onUndo,
   }) {
@@ -349,12 +350,17 @@ class AppStore extends ChangeNotifier with _Settings, _Companion, _Content {
           (undo.session != _sessionVersion || _edits[id] != undo.edit)) {
         throw StateError('undo_expired');
       }
-      if (delta != null || status != null || watched != null) {
+      if (delta != null ||
+          status != null ||
+          watched != null ||
+          toggle != null) {
         if (latest == null) return;
         entry = delta != null
             ? latest.progress(delta)
             : status != null
             ? latest.withStatus(status)
+            : toggle != null
+            ? latest.toggleEpisode(toggle)
             : latest.progress(watched! - latest.watched);
       }
       final changedEntry = entry;
@@ -401,6 +407,8 @@ class AppStore extends ChangeNotifier with _Settings, _Companion, _Content {
       _change(id, null, status: status);
   Future<void> setWatched(int id, int count) =>
       _change(id, null, watched: count);
+  Future<void> toggleEpisode(int id, int episode) =>
+      _change(id, null, toggle: episode);
 
   Future<ProgressUndo?> changeProgressWithUndo(
     WatchEntry entry,
