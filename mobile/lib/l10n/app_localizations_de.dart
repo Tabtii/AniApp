@@ -627,6 +627,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get episodeTicks => 'Folgen abhaken';
 
   @override
+  String get noEpisodes => 'Keine Folgenliste verfügbar.';
+
+  @override
   String episodeCount(String count) {
     return '$count Folgen';
   }

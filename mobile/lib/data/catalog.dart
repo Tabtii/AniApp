@@ -180,13 +180,22 @@ class Catalog {
     }
   }
 
+  // Only these paths exist on the catalog gateway; everything else (the
+  // episode feed) goes straight to the public read-only catalog.
+  bool _gatewayPath(String path) =>
+      path == 'anime' ||
+      path.startsWith('seasons/') ||
+      RegExp(r'^anime/\d+/full$').hasMatch(path);
+
   Future<Map<String, dynamic>> _fetch(
     String path,
     Map<String, String> query,
     DateTime deadline,
   ) async {
     // The server keeps provider credentials private and can use MAL + Tenrai.
-    if (backend != null && DateTime.now().isAfter(_backendRetryAfter)) {
+    if (backend != null &&
+        _gatewayPath(path) &&
+        DateTime.now().isAfter(_backendRetryAfter)) {
       try {
         final result = await backend!.functions
             .invoke('catalog', body: {'path': path, 'query': query})
@@ -237,5 +246,32 @@ class Catalog {
       (await _request('anime/$id/full', {}))['data'] as Map,
     ),
   );
+
+  /// All listed episodes with English and Japanese titles. Long series span
+  /// several pages; a failure after the first page returns what is there.
+  Future<List<Episode>> episodes(int id) async {
+    final all = <Episode>[];
+    var page = 1;
+    while (true) {
+      final Map<String, dynamic> json;
+      try {
+        json = await _request('anime/$id/episodes', {'page': '$page'});
+      } on CatalogException {
+        if (all.isEmpty) rethrow;
+        break;
+      }
+      final data = json['data'] as List;
+      all.addAll(
+        data.map((e) => Episode.fromJikan(Map<String, dynamic>.from(e as Map))),
+      );
+      final next = (json['pagination'] as Map?)?['has_next_page'] == true;
+      // 20 pages cover 2000 episodes and keep a stray flag from looping on.
+      if (!next || page >= 20 || data.isEmpty) break;
+      page++;
+    }
+    all.removeWhere((episode) => episode.number <= 0);
+    return all;
+  }
+
   void dispose() => _client.close();
 }

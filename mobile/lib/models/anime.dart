@@ -140,7 +140,7 @@ class WatchEntry {
 
   WatchEntry toggleEpisode(int episode) {
     final total = anime.episodes;
-    if (total == null || total <= 0 || episode < 1 || episode > total) {
+    if (episode < 1 || (total != null && total > 0 && episode > total)) {
       return this;
     }
     final next = [...done];
@@ -181,6 +181,28 @@ class WatchEntry {
           ? ticks.length
           : (json['watched'] as num?)?.toInt() ?? 0,
       ticks: ticks,
+    );
+  }
+}
+
+/// One numbered episode of a title, as listed by the catalog's episode feed.
+class Episode {
+  const Episode({
+    required this.number,
+    required this.title,
+    this.titleJapanese,
+  });
+  final int number;
+  final String title;
+  final String? titleJapanese;
+
+  factory Episode.fromJikan(Map<String, dynamic> json) {
+    final japanese = (json['title_japanese'] as String?)?.trim();
+    return Episode(
+      // The episode feed reuses `mal_id` for the episode number.
+      number: (json['mal_id'] as num?)?.toInt() ?? 0,
+      title: (json['title'] as String?)?.trim() ?? '',
+      titleJapanese: japanese == null || japanese.isEmpty ? null : japanese,
     );
   }
 }

@@ -59,6 +59,14 @@ void main() {
     expect(old.done, [1, 2, 3]);
     expect(old.watched, 3);
   });
+  test('episodes can be ticked while the total is unknown', () {
+    const anime = Anime(id: 9, title: 'Simulcast');
+    final entry = const WatchEntry(anime: anime).toggleEpisode(3);
+    expect(entry.done, [3]);
+    expect(entry.watched, 1);
+    expect(entry.status, WatchStatus.watching);
+    expect(const WatchEntry(anime: anime).toggleEpisode(0).ticks, isEmpty);
+  });
   test('unknown language data is not marked unavailable', () {
     final a = Availability({
       'provider': 'Test',
