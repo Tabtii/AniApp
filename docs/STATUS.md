@@ -1,6 +1,6 @@
 # AniApp – current status
 
-**As of 23 October 2026.** This page is the single current overview. Older
+**As of 17 December 2026.** This page is the single current overview. Older
 release notes (`COMPANION_0_4.md`, `COMPANION_0_5.md`) describe the state at
 their release and are kept for history.
 
@@ -11,11 +11,10 @@ AniApp is run as a non-commercial passion project without planned revenue (see
 
 | Item | State |
 | --- | --- |
-| App version | `0.5.2+17` in the repository (Flutter, Android + iOS, DE/EN); the Play test runs `0.5.0+15` until a newer bundle is uploaded (a signed `0.5.1+16` bundle was built on 10 Nov) |
+| App version | `0.5.2+17` in the repository (Flutter, Android + iOS, DE/EN) and submitted to the Play closed test on 17 Dec 2026; testers still run `0.5.0+15` until the review passes |
 | Development branch | `master`. `feature/anime-companion` is kept only because app builds up to 0.5.1 link the privacy notice there |
 | Merged since 0.5 | Anime2You permission and retention (#3), source kill switch, AniNews off and migration history alignment (#4), privacy policy and support links (#5), watchlist pagination (#6), source monitoring (#7), status docs (#8), advisor migration (#9), AppStore split (#10), offline news/calendar cache (#11), inbox count/paging (#12), dub retry timing (#21), Android upload-key signing and release workflow (#22), privacy notice with controller, DPA and STRATO details (#23–#25, #28, #29), auth email templates DE/EN (#26, #27), ADN permission (#31) |
-| Google Play | `0.5.0+15` (bundle uploaded 21 Oct) is available to testers in the closed test track "Alpha" (full roll-out, 3 countries/regions, Play Console 23 Oct); no production release yet |
-| Release to `master` | Open: PR #1 is a draft; `master` still holds the original Kotlin app |
+| Google Play | Closed test track "Alpha": `0.5.2+17` is in review (submitted 17 Dec 2026, release notes DE/EN). The review also carries the 178 countries/regions and the Google Groups testers (apphive-testers@, foodstockmanager@); both changes had been saved on 16 Dec but were not submitted until 17 Dec. Testers see `0.5.0+15` (21 Oct, full roll-out, 3 countries/regions) until it passes. No production release, 1 tester registered |
 
 ## Live backend (Supabase, Frankfurt)
 
@@ -63,7 +62,7 @@ AniApp is run as a non-commercial passion project without planned revenue (see
 
 | Priority | Item |
 | --- | --- |
-| P0 | Upload the newest bundle (`0.5.1+16`: header language sheet, Wikipedia/ANN descriptions; `0.5.2+17` adds the clearer Today line, feedback by email and the privacy link on `master`) to the closed test; this restarts the review. Invite testers and collect feedback |
+| P0 | Wait for the 17 Dec review of `0.5.2+17` (submitted with 178 countries and the Google Groups testers); after it passes, invite testers and collect feedback |
 | P0 | Paste the remaining email templates into Supabase and test registration end to end |
 | P1 | Physical Android/iPhone acceptance; TestFlight |
 | P1 | Decide on leaked-password protection (only remaining security advisor finding) |
