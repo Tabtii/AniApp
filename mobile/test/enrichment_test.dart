@@ -1,4 +1,5 @@
 import 'package:aniapp/l10n/strings.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,12 +79,28 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final banner = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage).first,
+    );
+    expect(banner.imageUrl, 'https://example.com/banner.jpg');
+    // The error path cannot be reached in a test (no real network), so the
+    // configured errorWidget is rendered directly.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => banner.errorWidget!(
+            context,
+            banner.imageUrl,
+            Exception('unreachable'),
+          ),
+        ),
+      ),
+    );
     expect(
       find.byWidgetPredicate(
         (w) =>
-            w is Image &&
-            w.image is NetworkImage &&
-            (w.image as NetworkImage).url == 'https://example.com/cover.jpg',
+            w is CachedNetworkImage &&
+            w.imageUrl == 'https://example.com/cover.jpg',
       ),
       findsOneWidget,
     );
