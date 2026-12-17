@@ -628,6 +628,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEpisodes => 'No episode list available.';
 
   @override
+  String get factsTitle => 'At a glance';
+
+  @override
+  String get formatLabel => 'Format';
+
+  @override
+  String get sourceLabel => 'Source';
+
+  @override
+  String get studioLabel => 'Studio';
+
+  @override
+  String get ratingLabel => 'Rating';
+
+  @override
+  String get communityLabel => 'Community';
+
+  @override
+  String membersCount(String count) {
+    return '$count members';
+  }
+
+  @override
+  String favoritesCount(String count) {
+    return '$count favorites';
+  }
+
+  @override
+  String rankValue(String rank) {
+    return 'rank $rank';
+  }
+
+  @override
   String episodeCount(String count) {
     return '$count episodes';
   }

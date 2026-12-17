@@ -67,6 +67,63 @@ void main() {
     expect(entry.status, WatchStatus.watching);
     expect(const WatchEntry(anime: anime).toggleEpisode(0).ticks, isEmpty);
   });
+  test('the full catalog record keeps format, studios and community', () {
+    final anime = Anime.fromJikan({
+      'mal_id': 49891,
+      'title': 'Tensei shitara Ken deshita',
+      'title_english': 'Reincarnated as a Sword',
+      'title_japanese': '転生したら剣でした',
+      'type': 'TV',
+      'source': 'Light novel',
+      'rating': 'PG-13 - Teens 13 or older',
+      'studios': [
+        {'name': 'C2C'},
+      ],
+      'members': 361345,
+      'favorites': 1973,
+      'rank': 2338,
+      'episodes': 12,
+      'score': 7.48,
+      'images': <String, dynamic>{
+        'jpg': <String, dynamic>{
+          'large_image_url': 'https://example.com/a.jpg',
+        },
+      },
+      'genres': [
+        {'name': 'Action'},
+      ],
+    });
+    expect(anime.title, 'Reincarnated as a Sword');
+    expect(anime.originalTitle, 'Tensei shitara Ken deshita');
+    expect(anime.titleJapanese, '転生したら剣でした');
+    expect(anime.type, 'TV');
+    expect(anime.source, 'Light novel');
+    expect(anime.studios, ['C2C']);
+    expect(anime.rating, 'PG-13 - Teens 13 or older');
+    expect(anime.members, 361345);
+    expect(anime.favorites, 1973);
+    expect(anime.rank, 2338);
+
+    final restored = Anime.fromJson(
+      jsonDecode(jsonEncode(anime.toJson())) as Map<String, dynamic>,
+    );
+    expect(restored.originalTitle, 'Tensei shitara Ken deshita');
+    expect(restored.titleJapanese, '転生したら剣でした');
+    expect(restored.type, 'TV');
+    expect(restored.studios, ['C2C']);
+    expect(restored.members, 361345);
+    expect(restored.rank, 2338);
+
+    final bare = Anime.fromJikan({
+      'mal_id': 1,
+      'title': 'Kimi',
+      'images': <String, dynamic>{},
+    });
+    expect(bare.originalTitle, isNull);
+    expect(bare.type, isNull);
+    expect(bare.studios, isEmpty);
+    expect(bare.members, isNull);
+  });
   test('unknown language data is not marked unavailable', () {
     final a = Availability({
       'provider': 'Test',

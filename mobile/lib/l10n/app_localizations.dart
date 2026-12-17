@@ -1274,6 +1274,60 @@ abstract class AppLocalizations {
   /// **'No episode list available.'**
   String get noEpisodes;
 
+  /// No description provided for @factsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'At a glance'**
+  String get factsTitle;
+
+  /// No description provided for @formatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get formatLabel;
+
+  /// No description provided for @sourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get sourceLabel;
+
+  /// No description provided for @studioLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get studioLabel;
+
+  /// No description provided for @ratingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get ratingLabel;
+
+  /// No description provided for @communityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityLabel;
+
+  /// No description provided for @membersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String membersCount(String count);
+
+  /// No description provided for @favoritesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} favorites'**
+  String favoritesCount(String count);
+
+  /// No description provided for @rankValue.
+  ///
+  /// In en, this message translates to:
+  /// **'rank {rank}'**
+  String rankValue(String rank);
+
   /// No description provided for @episodeCount.
   ///
   /// In en, this message translates to:

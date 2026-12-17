@@ -196,6 +196,36 @@
   "releaseError": "Release dates are currently unavailable.",
   "episodeTicks": "Tick episodes",
   "noEpisodes": "No episode list available.",
+  "factsTitle": "At a glance",
+  "formatLabel": "Format",
+  "sourceLabel": "Source",
+  "studioLabel": "Studio",
+  "ratingLabel": "Rating",
+  "communityLabel": "Community",
+  "membersCount": "{count} members",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritesCount": "{count} favorites",
+  "@favoritesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rankValue": "rank {rank}",
+  "@rankValue": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
   "episodeCount": "{count} episodes",
   "@episodeCount": {
     "placeholders": {
